@@ -45,6 +45,12 @@ public class LessonRepository : ILessonRepository
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task UpdateAsync(Lesson lesson, CancellationToken cancellationToken = default)
+    {
+        _dbContext.Lessons.Update(lesson);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task DeleteAsync(Lesson lesson, CancellationToken cancellationToken = default)
     {
         _dbContext.Lessons.Remove(lesson);

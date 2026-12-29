@@ -30,6 +30,8 @@ public abstract class ApiController : ControllerBase
             ErrorType.Conflict => Conflict(CreateProblemDetails("Conflict", result.Error)),
             ErrorType.Unauthorized => Unauthorized(CreateProblemDetails("Unauthorized", result.Error)),
             ErrorType.Forbidden => Forbid(),
+            ErrorType.TooManyRequests => StatusCode(
+                StatusCodes.Status429TooManyRequests, CreateProblemDetails("Too Many Requests", result.Error)),
             _ => BadRequest(CreateProblemDetails("Bad Request", result.Error))
         };
     }
@@ -56,6 +58,8 @@ public abstract class ApiController : ControllerBase
             ErrorType.Conflict => Conflict(CreateProblemDetails("Conflict", result.Error)),
             ErrorType.Unauthorized => Unauthorized(CreateProblemDetails("Unauthorized", result.Error)),
             ErrorType.Forbidden => Forbid(),
+            ErrorType.TooManyRequests => StatusCode(
+                StatusCodes.Status429TooManyRequests, CreateProblemDetails("Too Many Requests", result.Error)),
             _ => BadRequest(CreateProblemDetails("Bad Request", result.Error))
         };
     }
@@ -75,6 +79,7 @@ public abstract class ApiController : ControllerBase
                 ErrorType.NotFound => StatusCodes.Status404NotFound,
                 ErrorType.Conflict => StatusCodes.Status409Conflict,
                 ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
+                ErrorType.TooManyRequests => StatusCodes.Status429TooManyRequests,
                 _ => StatusCodes.Status400BadRequest
             },
             Extensions = { { nameof(errors), errors } }

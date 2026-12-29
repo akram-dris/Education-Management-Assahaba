@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Domain.Abstractions;
 
-namespace QuranSchool.API.Controllers;
+namespace QuranSchool.IntegrationTests.Features.Errors;
 
 [ApiController]
 [Route("api/errors")]

@@ -16,7 +16,7 @@ public sealed class DeleteAllocationCommandHandler : IRequestHandler<DeleteAlloc
 
     public async Task<Result> Handle(DeleteAllocationCommand request, CancellationToken cancellationToken)
     {
-        var allocation = await _allocationRepository.GetByIdAsync(request.AllocationId, cancellationToken);
+        var allocation = await _allocationRepository.GetForUpdateAsync(request.AllocationId, cancellationToken);
         if (allocation is null)
         {
             return Result.Failure(DomainErrors.Allocation.NotFound);

@@ -24,7 +24,8 @@ Authorization: Bearer <token>
 ```json
 {
   "username": "string",
-  "password": "string"
+  "password": "string",
+  "staySignedIn": false
 }
 ```
 
@@ -33,13 +34,29 @@ Authorization: Bearer <token>
 ```json
 {
   "token": "jwt",
-  "user": {
-    "id": "uuid",
-    "fullName": "string",
-    "role": "Admin | Teacher | Student | Parent"
-  }
+  "username": "string",
+  "fullName": "string",
+  "role": "Admin | Teacher | Student | Parent",
+  "refreshToken": "string | null"
 }
 ```
+
+The token works for 8 hours. With `staySignedIn` the answer has a refresh token too, but never for admins.
+After 5 wrong passwords the answer is `429` with the type `Auth.TooManyAttempts` for 15 minutes.
+
+### Continue a session
+
+**POST** `/auth/refresh` with `{ "refreshToken": "string" }` answers like the login, with a new token and the same
+refresh token. It works until 60 days without use, and at most one year. `401` means that the user must log in again.
+
+### Log out
+
+**POST** `/auth/logout` with `{ "refreshToken": "string" }` makes the refresh token useless.
+
+### When sessions end
+
+A new password and a deleted account end all sessions of the user at once. `PUT /profile/password` therefore answers
+with a new session, like the login, and also takes `staySignedIn`.
 
 ---
 
@@ -60,9 +77,57 @@ Authorization: Bearer <token>
 
 ---
 
+### Rules for new passwords
+
+They count when an account is made, when an admin sets a password and when people change their own. Older passwords
+keep working. The answer is `400` with one of these types:
+
+- `User.ShortPassword`: fewer than 8 characters
+- `User.ShortAdminPassword`: fewer than 12 characters, for an admin
+- `User.EasyPassword`: a common word with only numbers and signs around it, only numbers, fewer than 4 different
+  characters, or one with the username or a name of the person in it
+
+---
+
+### Activity
+
+**GET** `/activity?page=1&pageSize=20` (at most 100)
+
+What the admins added, changed and deleted, the newest first. Each entry has `at`, `adminName`, `action`
+(`Added | Changed | Deleted`), `kind` (for example `Person`), `itemId`, `name` and `fields` (the names of the changed
+fields, never their values). Entries are saved together with the change, cannot be edited, and are removed after a year.
+
+---
+
 ### Get Users
 
-**GET** `/users`
+**GET** `/users?role=&searchTerm=&page=1&pageSize=10`
+
+Each user has their `classes` (students), `subjects` (teachers) and `childrenCount` (parents).
+The search ignores upper and lower case.
+
+---
+
+### Get User
+
+**GET** `/users/{userId}`
+
+One user with their contact details, `classes`, `groups` (what a teacher gives), `parents` and `children`.
+
+---
+
+### Unlink Student from Parent
+
+**DELETE** `/users/{parentId}/students/{studentId}`
+
+---
+
+### Dashboard (Admin)
+
+**GET** `/dashboard`
+
+How many people, classes, subjects, lessons and open deletion requests there are, and what an admin still has to
+set up: `studentsWithoutClass`, `parentsWithoutChildren` and `groupsWithoutTeacher` (the teacher's account was deleted).
 
 ---
 
@@ -73,9 +138,15 @@ Authorization: Bearer <token>
 ```json
 {
   "fullName": "string",
-  "password": "string (optional)"
+  "password": "string (optional)",
+  "email": "string (optional, max 254)",
+  "phoneNumber": "string (optional, max 30)",
+  "address": "string (optional, max 200)"
 }
 ```
+
+Without a password, the user keeps the current one. See the rules for passwords below.
+A contact detail that is missing or `null` keeps its value, and an empty text removes it.
 
 ---
 
@@ -87,7 +158,7 @@ Authorization: Bearer <token>
 
 ### Account Deletion Requests
 
-A student asks, and the account is only deleted when an admin accepts.
+A student, teacher or parent asks, and the account is only deleted when an admin accepts.
 
 - **GET** `/users/deletion-requests`: the open requests, the oldest first
 - **POST** `/users/{userId}/deletion-request/accept`: deletes the account (soft delete)
@@ -137,8 +208,8 @@ Replaces the photo. Upload the JPG or PNG with `/files/upload` first. `null` rem
 }
 ```
 
-- **POST** `/profile/deletion-request` (Student): asks to delete the account
-- **DELETE** `/profile/deletion-request` (Student): takes the request back
+- **POST** `/profile/deletion-request` (Student, Teacher or Parent): asks to delete the account
+- **DELETE** `/profile/deletion-request` (Student, Teacher or Parent): takes the request back
 
 ---
 
@@ -186,6 +257,7 @@ Replaces the photo. Upload the JPG or PNG with `/files/upload` first. `null` rem
 
 ### Enroll Student in Class
 
+**GET** `/enrollments` (which students are in which class)
 **POST** `/enrollments`
 **DELETE** `/enrollments/{enrollmentId}`
 
@@ -226,6 +298,15 @@ Teachers only see submissions for their own assignments. Each item has the stude
   "remarks": "string (optional)"
 }
 ```
+
+---
+
+### Delete Submission
+
+**DELETE** `/submissions/{submissionId}`
+
+For the student who sent it until it is graded (`409` with `Submission.AlreadyGraded` after that), the teacher of the
+group, and admins.
 
 ---
 
@@ -377,7 +458,8 @@ Lessons take place every week. `day` is 0 for Sunday to 6 for Saturday.
 ]
 ```
 
-Admins add lessons with **POST** `/lessons` (`allocationId`, `day`, `startTime`, `endTime`) and remove them with
+Admins see the lessons of every class with **GET** `/lessons`, add them with **POST** `/lessons` (`allocationId`, `day`,
+`startTime`, `endTime`), change them with **PUT** `/lessons/{lessonId}` (the same fields) and remove them with
 **DELETE** `/lessons/{lessonId}`.
 
 ---
@@ -400,8 +482,8 @@ For every logged in user, the newest first. Open an image with **GET** `/files/{
 ]
 ```
 
-Admins publish news with **POST** `/news` (`title`, `content`, optional `imageId` of an uploaded image) and remove it with
-**DELETE** `/news/{newsId}`.
+Admins publish news with **POST** `/news` (`title`, `content`, optional `imageId` of an uploaded image), change it with
+**PUT** `/news/{newsId}` (the same fields) and remove it with **DELETE** `/news/{newsId}`.
 
 ---
 

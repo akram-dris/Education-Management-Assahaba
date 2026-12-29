@@ -1,0 +1,86 @@
+# The real server. Only the web entrance can be reached from the internet. See README.md.
+name: assahaba
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - caddy_data:/data
+    depends_on:
+      backend: { condition: service_healthy }
+    logging: *logs
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: QuranSchool.API/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      BEHIND_PROXY: "true"
+      DEFAULT_CONNECTION: Host=postgres;Database=QuranSchool;Username=assahaba;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_ISSUER: QuranSchool
+      JWT_AUDIENCE: QuranSchool
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q Healthy <&3'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging: *logs
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: assahaba
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: QuranSchool
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U assahaba -d QuranSchool"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: *logs
+
+  # Makes a copy when it starts, and then every day.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    entrypoint: ["sh", "-c", "while true; do sh /backup.sh || echo 'BACKUP FAILED'; sleep 86400; done"]
+    environment:
+      PGHOST: postgres
+      PGUSER: assahaba
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: QuranSchool
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - uploads:/uploads:ro
+      - ./backups:/backups
+    depends_on:
+      backend: { condition: service_healthy }
+    logging: *logs
+
+volumes:
+  caddy_data:
+  postgres:
+  uploads:

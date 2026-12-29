@@ -31,7 +31,7 @@ public class AllocationsControllerTests : FunctionalTest
         // Arrange
         await AuthenticateAsAdminAsync();
         
-        var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_con", "Pass123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
+        var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_con", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Con"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Con"))).Content.ReadFromJsonAsync<Guid>();
         
@@ -51,8 +51,8 @@ public class AllocationsControllerTests : FunctionalTest
         // Arrange
         await AuthenticateAsAdminAsync();
         
-        var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_all", "Pass123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var teacherId2 = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_all2", "Pass123!", "T2", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
+        var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_all", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
+        var teacherId2 = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_all2", "River123!", "T2", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_All"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_All"))).Content.ReadFromJsonAsync<Guid>();
         

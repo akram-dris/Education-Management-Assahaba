@@ -35,7 +35,7 @@ public class UpdateAllocationCommandHandlerTests
     {
         // Arrange
         var command = new UpdateAllocationCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns((Allocation?)null);
 
         // Act
@@ -53,7 +53,7 @@ public class UpdateAllocationCommandHandlerTests
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
         var command = new UpdateAllocationCommand(Guid.NewGuid(), Guid.NewGuid(), allocation.ClassId, allocation.SubjectId);
         
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
         _userRepositoryMock.GetByIdAsync(command.TeacherId, Arg.Any<CancellationToken>())
             .Returns((User?)null);
@@ -74,7 +74,7 @@ public class UpdateAllocationCommandHandlerTests
         var command = new UpdateAllocationCommand(Guid.NewGuid(), Guid.NewGuid(), allocation.ClassId, allocation.SubjectId);
         var user = User.Create("parent", "hash", "Parent", UserRole.Parent).Value;
 
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
         _userRepositoryMock.GetByIdAsync(command.TeacherId, Arg.Any<CancellationToken>())
             .Returns(user);
@@ -94,7 +94,7 @@ public class UpdateAllocationCommandHandlerTests
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
         var command = new UpdateAllocationCommand(Guid.NewGuid(), allocation.TeacherId, Guid.NewGuid(), allocation.SubjectId);
         
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
             
         _classRepositoryMock.GetByIdAsync(command.ClassId, Arg.Any<CancellationToken>())
@@ -115,7 +115,7 @@ public class UpdateAllocationCommandHandlerTests
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
         var command = new UpdateAllocationCommand(Guid.NewGuid(), allocation.TeacherId, allocation.ClassId, Guid.NewGuid());
         
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
         _subjectRepositoryMock.GetByIdAsync(command.SubjectId, Arg.Any<CancellationToken>())
             .Returns((Subject?)null);
@@ -138,7 +138,7 @@ public class UpdateAllocationCommandHandlerTests
         
         var newTeacher = User.Create("t", "h", "T", UserRole.Teacher).Value;
 
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
         _userRepositoryMock.GetByIdAsync(command.TeacherId, Arg.Any<CancellationToken>())
             .Returns(newTeacher);
@@ -164,7 +164,7 @@ public class UpdateAllocationCommandHandlerTests
         
         var newTeacher = User.Create("t", "h", "T", UserRole.Teacher).Value;
 
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
         _userRepositoryMock.GetByIdAsync(command.TeacherId, Arg.Any<CancellationToken>())
             .Returns(newTeacher);
@@ -189,7 +189,7 @@ public class UpdateAllocationCommandHandlerTests
         var command = new UpdateAllocationCommand(Guid.NewGuid(), newTeacherId, allocation.ClassId, allocation.SubjectId);
         var newTeacher = User.Create("t", "h", "T", UserRole.Teacher).Value;
 
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>()).Returns(allocation);
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>()).Returns(allocation);
         _userRepositoryMock.GetByIdAsync(newTeacherId, Arg.Any<CancellationToken>()).Returns(newTeacher);
         
         // Act
@@ -208,7 +208,7 @@ public class UpdateAllocationCommandHandlerTests
         var command = new UpdateAllocationCommand(Guid.NewGuid(), allocation.TeacherId, newClassId, allocation.SubjectId);
         var newClass = Class.Create("C").Value;
 
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>()).Returns(allocation);
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>()).Returns(allocation);
         _classRepositoryMock.GetByIdAsync(newClassId, Arg.Any<CancellationToken>()).Returns(newClass);
         
         // Act
@@ -227,7 +227,7 @@ public class UpdateAllocationCommandHandlerTests
         var command = new UpdateAllocationCommand(Guid.NewGuid(), allocation.TeacherId, allocation.ClassId, newSubjectId);
         var newSubject = Subject.Create("S").Value;
 
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>()).Returns(allocation);
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>()).Returns(allocation);
         _subjectRepositoryMock.GetByIdAsync(newSubjectId, Arg.Any<CancellationToken>()).Returns(newSubject);
         
         // Act
@@ -246,7 +246,7 @@ public class UpdateAllocationCommandHandlerTests
         
         var teacher = User.Create("teacher", "hash", "Teacher", UserRole.Teacher).Value;
 
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
         _userRepositoryMock.GetByIdAsync(command.TeacherId, Arg.Any<CancellationToken>())
             .Returns(teacher);

@@ -28,4 +28,8 @@ RUN dotnet publish "QuranSchool.API.csproj" -c Release -o /app/publish /p:UseApp
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+
+# The app may write only here, and does not run as root
+RUN mkdir uploads && chown $APP_UID uploads
+USER $APP_UID
 ENTRYPOINT ["dotnet", "QuranSchool.API.dll"]

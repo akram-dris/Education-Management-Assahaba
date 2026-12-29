@@ -13,5 +13,7 @@ public interface IStoredFileRepository
     Task<bool> IsSubmittedToTeacherAsync(Guid id, Guid teacherId, CancellationToken cancellationToken = default);
     /// <summary>Whether the file belongs to an assignment of a group of which the user is the teacher, a student or a parent.</summary>
     Task<bool> IsAssignmentFileOfUserAsync(Guid id, Guid userId, CancellationToken cancellationToken = default);
+    /// <summary>The size of everything the user has uploaded.</summary>
+    Task<long> GetTotalSizeAsync(Guid ownerId, CancellationToken cancellationToken = default);
     Task AddAsync(StoredFile file, CancellationToken cancellationToken = default);
 }

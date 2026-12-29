@@ -138,9 +138,9 @@ public class ClassesControllerTests : FunctionalTest
     {
         // Arrange
         await AuthenticateAsAdminAsync();
-        await HttpClient.PostAsJsonAsync("api/users/register", new QuranSchool.Application.Features.Users.Register.RegisterUserCommand("student_cls", "student123", "Student", QuranSchool.Domain.Enums.UserRole.Student));
+        await RegisterStudentAsync("student_cls", "River123!", "Student");
 
-        var studentToken = await AuthenticateAsync("student_cls", "student123");
+        var studentToken = await AuthenticateAsync("student_cls", "River123!");
         SetAuthToken(studentToken);
         var command = new CreateClassCommand("Student Class");
 

@@ -21,7 +21,7 @@ namespace QuranSchool.IntegrationTests.Features.Teachers;
 /// <summary>Homework that a teacher gives, with its files.</summary>
 public class TeacherAssignmentsTests : FunctionalTest
 {
-    private const string Password = "Pass123!";
+    private const string Password = "River123!";
     private const string Format = """{"runs":[]}""";
     private static readonly DateOnly DueDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(7));
 

@@ -21,14 +21,14 @@ public class RegisterUserCommandHandlerTests
     {
         _userRepositoryMock = Substitute.For<IUserRepository>();
         _passwordHasherMock = Substitute.For<IPasswordHasher>();
-        _handler = new RegisterUserCommandHandler(_userRepositoryMock, _passwordHasherMock);
+        _handler = new RegisterUserCommandHandler(_userRepositoryMock, _passwordHasherMock, Substitute.For<IAgreementRepository>());
     }
 
     [Fact]
     public async Task Handle_ShouldReturnFailure_WhenUsernameIsNotUnique()
     {
         // Arrange
-        var command = new RegisterUserCommand("testuser", "password", "Test User", UserRole.Student);
+        var command = new RegisterUserCommand("testuser", "blue river 7", "Test User", UserRole.Teacher);
         
         _userRepositoryMock.GetByUsernameAsync(command.Username, Arg.Any<CancellationToken>())
             .Returns(User.Create("d", "d", "d", UserRole.Student).Value);
@@ -45,7 +45,7 @@ public class RegisterUserCommandHandlerTests
     public async Task Handle_ShouldReturnSuccess_WhenUserIsRegistered()
     {
         // Arrange
-        var command = new RegisterUserCommand("testuser", "password", "Test User", UserRole.Student);
+        var command = new RegisterUserCommand("testuser", "blue river 7", "Test User", UserRole.Teacher);
         
         _userRepositoryMock.GetByUsernameAsync(command.Username, Arg.Any<CancellationToken>())
             .Returns((User?)null);
@@ -64,7 +64,7 @@ public class RegisterUserCommandHandlerTests
     public async Task Handle_ShouldReturnFailure_WhenDomainCreationFails()
     {
         // Arrange
-        var command = new RegisterUserCommand("", "password", "Test User", UserRole.Student);
+        var command = new RegisterUserCommand("", "blue river 7", "Test User", UserRole.Teacher);
         
         _userRepositoryMock.GetByUsernameAsync(command.Username, Arg.Any<CancellationToken>())
             .Returns((User?)null);

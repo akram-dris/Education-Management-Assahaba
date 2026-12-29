@@ -1,79 +1,150 @@
 # 🕌 Education Management Assahaba
 
+[![.NET CI](https://github.com/Pryassin/Education-Management-Assahaba/actions/workflows/dotnet.yml/badge.svg?branch=dev)](https://github.com/Pryassin/Education-Management-Assahaba/actions/workflows/dotnet.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-green.svg)](docs/backend_architecture.md)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-MVP-orange.svg)]()
+[![React 19](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react&logoColor=black)](admin/README.md)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1.svg?logo=postgresql&logoColor=white)](docs/database_schema.md)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](#-license)
 
-A modern, robust, and secure management platform designed specifically for Quranic schools and Islamic education centers. This system streamlines communication and academic tracking between administrators, teachers, students, and parents.
+The server and the admin website of a Quran school. They manage people, classes, homework, grades, attendance,
+schedules and news.
 
-## 🚀 Overview
+Students, teachers and parents use the [mobile app](https://github.com/Pryassin/quran-school-app). Admins use the
+website in this project.
 
-Education Management Assahaba provides a unified ecosystem to manage the complexities of educational allocations, assignment tracking, and attendance monitoring, all while adhering to industry-standard architectural patterns.
+**Status:** ready for a first trial at the school.
 
-### 🎭 Key Personas
-*   **Admins**: Full control over academic structure, users, and allocations.
-*   **Teachers**: Manage assignments, grade submissions, and track attendance.
-*   **Students**: Access learning materials, submit assignments, and track progress.
-*   **Parents**: Monitor children's academic performance and attendance records.
+## 🧩 How it fits together
 
-## 🛠️ Technology Stack
+```mermaid
+flowchart LR
+    A["Mobile app<br/>Flutter"] -->|HTTPS| C["Server<br/>.NET API"]
+    B["Admin website<br/>React"] -->|HTTPS| C
+    C --> D[("PostgreSQL")]
+    C --> E["Uploaded files"]
+```
 
-| Layer | Technology |
+The server checks every permission itself. The app and the website only show or hide things for comfort.
+
+## ✨ Features
+
+### Admins, on the website
+- **People:** create accounts, change contact details and passwords, link parents to their children
+- **School:** classes, subjects, who teaches what, weekly lessons and news
+- **Requests:** parent agreements and account deletion requests
+- **Activity log:** what admins changed, and when
+- English and French, light and dark mode
+
+### Teachers, students and parents, through the app
+- **Teachers** give homework with files, grade it with feedback, and mark or correct attendance
+- **Students** send answers with text, photos and PDFs, and follow their grades, attendance and schedule
+- **Parents** follow each of their children
+
+### Privacy
+- A parent has to agree before their child gets an account, and can withdraw later
+- Everything about a student is erased 30 days after their account was deleted
+- Parents only see their own children, and teachers only their own groups
+
+### Security
+- Roles are checked on every request
+- Rules for strong passwords, and a pause after too many wrong ones
+- Sessions that the server can end
+- Limits on requests, and checks on uploaded files
+
+## 🛠️ Technology
+
+| Part | Technology |
 | :--- | :--- |
-| **Backend** | .NET 10, C#, ASP.NET Core Web API |
-| **Architecture** | Clean Architecture, CQRS with MediatR |
-| **Persistence** | PostgreSQL, Entity Framework Core |
-| **Security** | JWT Authentication, Role-Based Access Control (RBAC) |
-| **Testing** | xUnit, FluentAssertions, Testcontainers |
-| **Docs** | Swagger/OpenAPI, DBML |
+| **Server** | .NET 10, ASP.NET Core, Clean Architecture, CQRS with MediatR |
+| **Database** | PostgreSQL 17, Entity Framework Core |
+| **Admin website** | React 19, TypeScript, Vite |
+| **Tests** | xUnit, FluentAssertions and Testcontainers; Vitest for the website |
+| **Online** | Docker, Caddy (HTTPS), daily backups |
+| **Checks** | GitHub Actions, on every push to `dev` and `main` and every pull request |
 
-## 📂 Repository Structure
+## 🚥 Getting started
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0),
+[Docker](https://www.docker.com/) and [Node.js](https://nodejs.org/) 24.
+
+**1. Get the project.** Development happens on `dev`.
+
+```bash
+git clone -b dev https://github.com/Pryassin/Education-Management-Assahaba.git
+cd Education-Management-Assahaba/backend
+```
+
+**2. Start the database and the server**
+
+```bash
+cp .env.example QuranSchool.API/.env      # settings for your computer
+docker compose up -d postgres
+dotnet run --project QuranSchool.API
+```
+
+The server creates the tables and a first account named `admin` by itself. The password for development is in
+`QuranSchool.Infrastructure/Persistence/DbInitializer.cs`. It is refused online.
+
+The server runs at `http://localhost:5102`, and its interactive documentation is at `http://localhost:5102/scalar`.
+
+**3. Start the admin website**, in a second terminal
+
+```bash
+cd Education-Management-Assahaba/admin
+npm install
+npm run dev
+```
+
+Open the address it prints, and log in as `admin`.
+
+**4. Start the mobile app** by following [its README](https://github.com/Pryassin/quran-school-app/tree/dev#readme).
+
+## 🧪 Tests
+
+```bash
+dotnet test backend/QuranSchool.slnx      # Docker has to run, for a real test database
+
+cd admin
+npm test
+npm run build
+```
+
+## 🌍 Put it online
+
+Everything is in [`deploy/`](deploy/README.md): the start, updates, backups, and what to do when something goes wrong.
+It needs a server with Docker and a domain name.
+
+## 📂 Project structure
 
 ```text
 .
-├── backend/                # .NET 10 Modular Monolith
-│   ├── QuranSchool.API            # Entry point & Controllers
-│   ├── QuranSchool.Application    # Use Cases & Business Logic
-│   ├── QuranSchool.Domain         # Entities & Core Rules
-│   ├── QuranSchool.Infrastructure # Persistence & External Services
-│   ├── QuranSchool.UnitTests      # Domain & Application Logic Tests
-│   └── QuranSchool.IntegrationTests # API & Infrastructure Tests
-├── docs/                   # Detailed Documentation & Specifications
-└── .github/                # CI/CD Workflows
+├── backend/                          # Server
+│   ├── QuranSchool.API               # Controllers, settings and start
+│   ├── QuranSchool.Application       # Use cases and rules
+│   ├── QuranSchool.Domain            # Entities
+│   ├── QuranSchool.Infrastructure    # Database, files and logins
+│   ├── QuranSchool.UnitTests
+│   └── QuranSchool.IntegrationTests  # With a real database
+├── admin/                            # Admin website
+├── deploy/                           # Setup of the online server, and backups
+├── docs/                             # Requirements, architecture and API
+└── .github/                          # Automatic checks and updates
 ```
 
-## 🚥 Getting Started
-
-### Prerequisites
-*   [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-*   [Docker](https://www.docker.com/) (for PostgreSQL)
-
-### Quick Start
-1.  **Clone & Navigate**
-    ```bash
-    git clone https://github.com/akram-dris/Education-Management-Assahaba.git
-    cd Education-Management-Assahaba
-    ```
-2.  **Start Database**
-    ```bash
-    cd backend
-    docker-compose up -d
-    ```
-3.  **Run Migrations & Start API**
-    ```bash
-    dotnet ef database update --project QuranSchool.Infrastructure --startup-project QuranSchool.API
-    dotnet run --project QuranSchool.API
-    ```
-
 ## 📖 Documentation
-Detailed technical guides are located in the [`/docs`](docs/README.md) directory:
-*   [Backend Architecture](docs/backend_architecture.md)
-*   [API Specification](docs/api_specification.md)
-*   [Database Schema](docs/database_schema.md)
+
+- [Server](backend/README.md), [admin website](admin/README.md) and [online setup](deploy/README.md)
+- [Architecture](docs/backend_architecture.md), [API](docs/api_specification.md) and
+  [database](docs/database_schema.md)
+- [All documents](docs/README.md)
 
 ## 🤝 Contributing
-Please read our contribution guidelines before submitting Pull Requests.
+
+- Work on `dev`. `main` only receives versions that are ready, through a pull request.
+- Add tests, including for what must be refused.
+- Use invented people only in tests and examples.
+- Never commit `.env` files, passwords or keys.
 
 ## 📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
+
+This project is licensed under the MIT License.

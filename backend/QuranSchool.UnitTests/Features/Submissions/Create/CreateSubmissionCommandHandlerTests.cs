@@ -2,6 +2,7 @@ using FluentAssertions;
 using NSubstitute;
 using Xunit;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Common;
 using QuranSchool.Application.Features.Submissions.Create;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Domain.Errors;
@@ -31,7 +32,7 @@ public class CreateSubmissionCommandHandlerTests
     private void SetupAssignment(CreateSubmissionCommand command, int dueInDays = 1, bool isEnrolled = true)
     {
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
-        var assignment = Assignment.Create(allocation.Id, "T", "D", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(dueInDays))).Value;
+        var assignment = Assignment.Create(allocation.Id, "T", "D", SchoolDate.Today.AddDays(dueInDays)).Value;
         assignment.Allocation = allocation;
 
         _assignmentRepositoryMock.GetByIdAsync(command.AssignmentId).Returns(assignment);
@@ -70,6 +71,17 @@ public class CreateSubmissionCommandHandlerTests
         var result = await _handler.Handle(command, default);
 
         result.Error.Should().Be(DomainErrors.Assignment.PastDueDate);
+    }
+
+    [Fact]
+    public async Task Handle_ShouldAcceptTheAnswer_OnTheDueDate()
+    {
+        var command = Command();
+        SetupAssignment(command, dueInDays: 0);
+
+        var result = await _handler.Handle(command, default);
+
+        result.IsSuccess.Should().BeTrue();
     }
 
     [Fact]

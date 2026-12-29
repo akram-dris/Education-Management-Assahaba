@@ -17,7 +17,7 @@ namespace QuranSchool.IntegrationTests.Features.Users;
 
 public class DeletionRequestTests : FunctionalTest
 {
-    private const string Password = "Pass123!";
+    private const string Password = "River123!";
     private const string MyRequest = "api/profile/deletion-request";
 
     private AuthenticationHeaderValue? _admin, _student;
@@ -72,6 +72,36 @@ public class DeletionRequestTests : FunctionalTest
 
         (await SendAsync(_admin, HttpMethod.Post, accept)).Should().Be(HttpStatusCode.OK);
         (await LoginAsync("student1", Password)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Parent_ShouldBeDeletedOnRequest_AndKeepTheirChild()
+    {
+        await ArrangeAsync();
+        Guid parentId;
+        using (var scope = ServiceProvider.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var hash = scope.ServiceProvider.GetRequiredService<IPasswordHasher>().Hash(Password);
+            var parent = User.Create("parent1", hash, "Parent One", UserRole.Parent).Value;
+            context.Add(parent);
+            await context.SaveChangesAsync();
+            parentId = parent.Id;
+        }
+
+        HttpClient.DefaultRequestHeaders.Authorization = _admin;
+        (await HttpClient.PostAsJsonAsync($"api/users/{parentId}/students", _studentId))
+            .IsSuccessStatusCode.Should().BeTrue();
+        var parentToken = await GetTokenAsync("parent1", Password);
+
+        (await SendAsync(parentToken, HttpMethod.Post, MyRequest)).Should().Be(HttpStatusCode.OK);
+        (await SendAsync(parentToken, HttpMethod.Delete, MyRequest)).Should().Be(HttpStatusCode.OK);
+        (await SendAsync(parentToken, HttpMethod.Post, MyRequest)).Should().Be(HttpStatusCode.OK);
+        (await SendAsync(_admin, HttpMethod.Post, $"api/users/{parentId}/deletion-request/accept"))
+            .Should().Be(HttpStatusCode.OK);
+
+        (await LoginAsync("parent1", Password)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await LoginAsync("student1", Password)).StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]

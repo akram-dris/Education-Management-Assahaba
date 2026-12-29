@@ -50,9 +50,31 @@ public class ProfileTests : FunctionalTest
         (await GetPhotoIdAsync()).Should().BeNull();
     }
 
-    private async Task LoginAsync()
+    [Fact]
+    public async Task User_ShouldChangeTheirPassword_WithTheCurrentOne()
     {
-        var response = await HttpClient.PostAsJsonAsync("api/auth/login", new LoginCommand("admin", "admin123"));
+        (await ChangePasswordAsync("admin123", "blue river 72")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        await LoginAsync();
+
+        var wrong = await ChangePasswordAsync("wrong", "blue river 72");
+        wrong.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await wrong.Content.ReadAsStringAsync()).Should().Contain("The current password is wrong.");
+        (await ChangePasswordAsync("admin123", "short")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        await LoginAsync();
+
+        (await ChangePasswordAsync("admin123", "blue river 72")).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await HttpClient.PostAsJsonAsync("api/auth/login", new LoginCommand("admin", "admin123")))
+            .StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        await LoginAsync("blue river 72");
+    }
+
+    private Task<HttpResponseMessage> ChangePasswordAsync(string current, string changed) =>
+        HttpClient.PutAsJsonAsync("api/profile/password", new ChangePasswordRequest(current, changed));
+
+    private async Task LoginAsync(string password = "admin123")
+    {
+        var response = await HttpClient.PostAsJsonAsync("api/auth/login", new LoginCommand("admin", password));
+        response.EnsureSuccessStatusCode();
         var login = await response.Content.ReadFromJsonAsync<LoginResponse>();
         HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login!.Token);
     }

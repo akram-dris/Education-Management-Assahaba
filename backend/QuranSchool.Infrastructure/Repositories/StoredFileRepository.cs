@@ -44,6 +44,15 @@ public class StoredFileRepository : IStoredFileRepository
             cancellationToken);
     }
 
+    public async Task<long> GetTotalSizeAsync(Guid ownerId, CancellationToken cancellationToken = default)
+    {
+        // The files of deleted homework are still on the disk.
+        return await _dbContext.StoredFiles
+            .IgnoreQueryFilters()
+            .Where(f => f.OwnerId == ownerId)
+            .SumAsync(f => f.SizeInBytes, cancellationToken);
+    }
+
     public async Task AddAsync(StoredFile file, CancellationToken cancellationToken = default)
     {
         await _dbContext.StoredFiles.AddAsync(file, cancellationToken);

@@ -4,16 +4,18 @@ using QuranSchool.Domain.Abstractions;
 
 namespace QuranSchool.Application.Features.Users.GetAll;
 
-public sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<PagedList<UserResponse>>>
+public sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result<PagedList<UserListItemResponse>>>
 {
     private readonly IUserRepository _userRepository;
+    private readonly IAdminReadRepository _adminRepository;
 
-    public GetUsersQueryHandler(IUserRepository userRepository)
+    public GetUsersQueryHandler(IUserRepository userRepository, IAdminReadRepository adminRepository)
     {
         _userRepository = userRepository;
+        _adminRepository = adminRepository;
     }
 
-    public async Task<Result<PagedList<UserResponse>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+    public async Task<Result<PagedList<UserListItemResponse>>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
         var pagedUsers = await _userRepository.GetPagedAsync(
             request.SearchTerm,
@@ -22,17 +24,12 @@ public sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, Result
             request.PageSize,
             cancellationToken);
 
-        var items = pagedUsers.Items.Select(u => new UserResponse(
-            u.Id,
-            u.Username,
-            u.FullName,
-            u.Role.ToString()
-        )).ToList();
+        var items = await _adminRepository.GetUserListItemsAsync(pagedUsers.Items, cancellationToken);
 
-        return new PagedList<UserResponse>(
-            items, 
-            pagedUsers.Page, 
-            pagedUsers.PageSize, 
+        return new PagedList<UserListItemResponse>(
+            items,
+            pagedUsers.Page,
+            pagedUsers.PageSize,
             pagedUsers.TotalCount);
     }
 }

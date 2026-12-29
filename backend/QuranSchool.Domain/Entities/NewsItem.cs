@@ -36,4 +36,18 @@ public class NewsItem : Entity
 
         return new NewsItem(title, content, imageId);
     }
+
+    public Result Update(string title, string content, Guid? imageId)
+    {
+        var result = Create(title, content, imageId);
+        if (result.IsFailure)
+        {
+            return Result.Failure(result.Error);
+        }
+
+        Title = title;
+        Content = content;
+        ImageId = imageId;
+        return Result.Success();
+    }
 }

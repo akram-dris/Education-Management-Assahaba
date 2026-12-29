@@ -51,9 +51,9 @@ public class ParentsControllerTests : FunctionalTest
         // Arrange
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
-        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_p_fob", "Pass123!", "S", UserRole.Student));
+        await RegisterStudentAsync("s_p_fob", "River123!", "S");
 
-        SetAuthToken(await AuthenticateAsync("s_p_fob", "Pass123!"));
+        SetAuthToken(await AuthenticateAsync("s_p_fob", "River123!"));
 
         // Act
         var response = await HttpClient.GetAsync("api/parents/children");
@@ -69,12 +69,12 @@ public class ParentsControllerTests : FunctionalTest
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
 
-        var parentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_test", "Pass123!", "P", UserRole.Parent))).Content.ReadFromJsonAsync<Guid>();
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_test", "Pass123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var parentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_test", "River123!", "P", UserRole.Parent))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_test", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         
         await HttpClient.PostAsJsonAsync($"api/users/{parentId}/students", studentId);
 
-        var parentToken = await AuthenticateAsync("p_test", "Pass123!");
+        var parentToken = await AuthenticateAsync("p_test", "River123!");
         SetAuthToken(parentToken);
 
         // Act
@@ -92,8 +92,8 @@ public class ParentsControllerTests : FunctionalTest
         // Arrange
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
-        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_notfound", "Pass123!", "P", UserRole.Parent));
-        SetAuthToken(await AuthenticateAsync("p_notfound", "Pass123!"));
+        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_notfound", "River123!", "P", UserRole.Parent));
+        SetAuthToken(await AuthenticateAsync("p_notfound", "River123!"));
 
         // Act: Use a random GUID for studentId
         var response = await HttpClient.GetAsync($"api/parents/children/{Guid.NewGuid()}/assignments");
@@ -110,14 +110,14 @@ public class ParentsControllerTests : FunctionalTest
         // Arrange
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
-        var parentToken = await AuthenticateAsync("p_test", "Pass123!"); // Reuse from previous if possible or re-create
+        var parentToken = await AuthenticateAsync("p_test", "River123!"); // Reuse from previous if possible or re-create
         
         // Ensure student exists
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_asg_p", "Pass123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
-        var parentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_asg_p", "Pass123!", "P", UserRole.Parent))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_asg_p", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
+        var parentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_asg_p", "River123!", "P", UserRole.Parent))).Content.ReadFromJsonAsync<Guid>();
         await HttpClient.PostAsJsonAsync($"api/users/{parentId}/students", studentId);
 
-        SetAuthToken(await AuthenticateAsync("p_asg_p", "Pass123!"));
+        SetAuthToken(await AuthenticateAsync("p_asg_p", "River123!"));
 
         // Act
         var response = await HttpClient.GetAsync($"api/parents/children/{studentId}/assignments");
@@ -144,8 +144,8 @@ public class ParentsControllerTests : FunctionalTest
         // Arrange
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
-        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_att_nf", "Pass123!", "P", UserRole.Parent));
-        SetAuthToken(await AuthenticateAsync("p_att_nf", "Pass123!"));
+        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_att_nf", "River123!", "P", UserRole.Parent));
+        SetAuthToken(await AuthenticateAsync("p_att_nf", "River123!"));
 
         // Act
         var response = await HttpClient.GetAsync($"api/parents/children/{Guid.NewGuid()}/attendance");
@@ -163,11 +163,11 @@ public class ParentsControllerTests : FunctionalTest
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
         
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_att_p2", "Pass123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
-        var parentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_att_p2", "Pass123!", "P", UserRole.Parent))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_att_p2", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
+        var parentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_att_p2", "River123!", "P", UserRole.Parent))).Content.ReadFromJsonAsync<Guid>();
         await HttpClient.PostAsJsonAsync($"api/users/{parentId}/students", studentId);
 
-        SetAuthToken(await AuthenticateAsync("p_att_p2", "Pass123!"));
+        SetAuthToken(await AuthenticateAsync("p_att_p2", "River123!"));
 
         // Act
         var response = await HttpClient.GetAsync($"api/parents/children/{studentId}/attendance");
@@ -186,17 +186,17 @@ public class ParentsControllerTests : FunctionalTest
             await (await HttpClient.PostAsJsonAsync(path, body)).Content.ReadFromJsonAsync<Guid>();
 
         SetAuthToken(await AuthenticateAsync("admin", "admin123"));
-        var teacherId = await PostAsync("api/users/register", new RegisterUserCommand("t_att_own", "Pass123!", "T", UserRole.Teacher));
-        var studentId = await PostAsync("api/users/register", new RegisterUserCommand("s_att_own", "Pass123!", "S", UserRole.Student));
-        var parentId = await PostAsync("api/users/register", new RegisterUserCommand("p_att_own", "Pass123!", "P", UserRole.Parent));
-        await PostAsync("api/users/register", new RegisterUserCommand("p_att_other", "Pass123!", "P", UserRole.Parent));
+        var teacherId = await PostAsync("api/users/register", new RegisterUserCommand("t_att_own", "River123!", "T", UserRole.Teacher));
+        var studentId = await (await RegisterStudentAsync("s_att_own", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
+        var parentId = await PostAsync("api/users/register", new RegisterUserCommand("p_att_own", "River123!", "P", UserRole.Parent));
+        await PostAsync("api/users/register", new RegisterUserCommand("p_att_other", "River123!", "P", UserRole.Parent));
         var classId = await PostAsync("api/classes", new CreateClassCommand("C_Att_Own"));
         var subjectId = await PostAsync("api/subjects", new CreateSubjectCommand("S_Att_Own"));
         var allocationId = await PostAsync("api/allocations", new CreateAllocationCommand(teacherId, classId, subjectId));
         await HttpClient.PostAsJsonAsync("api/enrollments", new CreateEnrollmentCommand(studentId, classId));
         await HttpClient.PostAsJsonAsync($"api/users/{parentId}/students", studentId);
 
-        SetAuthToken(await AuthenticateAsync("t_att_own", "Pass123!"));
+        SetAuthToken(await AuthenticateAsync("t_att_own", "River123!"));
         var marked = await HttpClient.PostAsJsonAsync("api/attendance/mark", new MarkAttendanceCommand(
             allocationId,
             DateOnly.FromDateTime(DateTime.UtcNow),
@@ -206,7 +206,7 @@ public class ParentsControllerTests : FunctionalTest
         // Act
         async Task<List<AttendanceResponse>?> ReadAsync(string parent)
         {
-            SetAuthToken(await AuthenticateAsync(parent, "Pass123!"));
+            SetAuthToken(await AuthenticateAsync(parent, "River123!"));
             return await HttpClient.GetFromJsonAsync<List<AttendanceResponse>>($"api/parents/children/{studentId}/attendance");
         }
 

@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using FluentValidation;
 using MediatR;
 using QuranSchool.Application.Abstractions.Behaviors;
+using QuranSchool.Application.Features.Auth;
 
 namespace QuranSchool.Application;
 
@@ -15,6 +16,7 @@ public static class DependencyInjection
             config.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
 
+        services.AddScoped<SessionIssuer>();
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
         return services;

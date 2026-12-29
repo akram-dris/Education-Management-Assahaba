@@ -24,6 +24,11 @@ public class AllocationRepository : IAllocationRepository
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
     }
 
+    public async Task<Allocation?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Allocations.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+    }
+
     public async Task<List<Allocation>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _dbContext.Allocations

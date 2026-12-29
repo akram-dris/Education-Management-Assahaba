@@ -28,7 +28,7 @@ public class EnrollmentsControllerTests : FunctionalTest
         // Arrange
         await AuthenticateAsAdminAsync();
         
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("stu_en", "Pass123!", "Stu", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("stu_en", "River123!", "Stu")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("Class En"))).Content.ReadFromJsonAsync<Guid>();
 
         var command = new CreateEnrollmentCommand(studentId, classId);
@@ -46,7 +46,7 @@ public class EnrollmentsControllerTests : FunctionalTest
         // Arrange
         await AuthenticateAsAdminAsync();
         
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("stu_un", "Pass123!", "Stu", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("stu_un", "River123!", "Stu")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("Class Un"))).Content.ReadFromJsonAsync<Guid>();
 
         var createResponse = await HttpClient.PostAsJsonAsync("api/enrollments", new CreateEnrollmentCommand(studentId, classId));

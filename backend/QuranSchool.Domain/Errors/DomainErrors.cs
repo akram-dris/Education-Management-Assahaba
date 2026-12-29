@@ -9,14 +9,20 @@ public static class DomainErrors
         public static readonly Error NotFound = Error.NotFound("User.NotFound", "User not found.");
         public static readonly Error DuplicateUsername = Error.Conflict("User.DuplicateUsername", "Username is already taken.");
         public static readonly Error AlreadyLinked = Error.Conflict("User.AlreadyLinked", "Student is already linked to this parent.");
+        public static readonly Error NotLinked = Error.NotFound("User.NotLinked", "Student is not linked to this parent.");
         public static readonly Error ParentNotFound = Error.NotFound("User.ParentNotFound", "Parent not found.");
         public static readonly Error StudentNotFound = Error.NotFound("User.StudentNotFound", "Student not found.");
         public static readonly Error TeacherNotFound = Error.NotFound("User.TeacherNotFound", "Teacher not found.");
         public static readonly Error NotAuthorized = Error.Forbidden("User.NotAuthorized", "You are not authorized to perform this action.");
         public static readonly Error NoDeletionRequest = Error.NotFound("User.NoDeletionRequest", "This user has not asked to delete their account.");
         public static readonly Error InvalidPhoto = Error.Validation("User.InvalidPhoto", "The photo does not exist or cannot be used for this profile.");
+        // Not Unauthorized: the login is still valid.
+        public static readonly Error WrongPassword = Error.Validation("User.WrongPassword", "The current password is wrong.");
         public static readonly Error EmptyUsername = Error.Validation("User.EmptyUsername", "Username cannot be empty.");
         public static readonly Error EmptyPassword = Error.Validation("User.EmptyPassword", "Password cannot be empty.");
+        public static readonly Error ShortPassword = Error.Validation("User.ShortPassword", "The password needs at least 8 characters.");
+        public static readonly Error ShortAdminPassword = Error.Validation("User.ShortAdminPassword", "The password of an admin needs at least 12 characters.");
+        public static readonly Error EasyPassword = Error.Validation("User.EasyPassword", "This password is too easy to guess. Choose another one, without the name of the person.");
         public static readonly Error EmptyFullName = Error.Validation("User.EmptyFullName", "Full name cannot be empty.");
         public static readonly Error EmptyParentId = Error.Validation("User.EmptyParentId", "Parent ID cannot be empty.");
         public static readonly Error EmptyStudentIdForLink = Error.Validation("User.EmptyStudentIdForLink", "Student ID for linking cannot be empty.");
@@ -25,6 +31,25 @@ public static class DomainErrors
     public static class Auth
     {
         public static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Invalid username or password.");
+        public static readonly Error TooManyAttempts = Error.TooManyRequests("Auth.TooManyAttempts", "Too many wrong passwords. Wait 15 minutes and try again.");
+        public static readonly Error SessionEnded = Error.Unauthorized("Auth.SessionEnded", "The session has ended. Log in again.");
+        // Only after the right password, so nobody else learns it.
+        public static readonly Error NoAgreement = Error.Unauthorized("Auth.NoAgreement", "This student can no longer log in, because a parent does not agree. Ask a parent or the school.");
+    }
+
+    public static class Agreement
+    {
+        // The same answer for a child of somebody else, so nobody learns that the child exists.
+        public static readonly Error NotFound = Error.NotFound("Agreement.NotFound", "This child is not one of your children.");
+        public static readonly Error OldText = Error.Conflict("Agreement.OldText", "The text has changed. Update the app and read it again.");
+        public static readonly Error UnknownLanguage = Error.Validation("Agreement.UnknownLanguage", "The language of the text must be English or French.");
+        public static readonly Error NotTicked = Error.Validation("Agreement.NotTicked", "The parent has to agree for each child.");
+        public static readonly Error InvalidChild = Error.Validation("Agreement.InvalidChild", "Give the full name of each child, up to 100 characters.");
+        public static readonly Error InvalidCount = Error.Validation("Agreement.InvalidCount", "Agree for 1 to 10 children at a time.");
+        public static readonly Error AlreadyAgreed = Error.Conflict("Agreement.AlreadyAgreed", "You already agreed for this child.");
+        public static readonly Error NotAgreed = Error.Conflict("Agreement.NotAgreed", "There is no agreement for this child to withdraw.");
+        public static readonly Error Required = Error.Validation("Agreement.Required", "A parent must agree in the app before this student gets an account.");
+        public static readonly Error AccountExists = Error.Conflict("Agreement.AccountExists", "This child already has an account.");
     }
 
     public static class Class
@@ -71,6 +96,7 @@ public static class DomainErrors
     {
         public static readonly Error NotFound = Error.NotFound("Submission.NotFound", "Submission not found.");
         public static readonly Error AlreadySubmitted = Error.Conflict("Submission.AlreadySubmitted", "You have already submitted this assignment.");
+        public static readonly Error AlreadyGraded = Error.Conflict("Submission.AlreadyGraded", "A graded answer can no longer be deleted.");
         public static readonly Error EmptyAssignmentId = Error.Validation("Submission.EmptyAssignmentId", "Assignment ID cannot be empty.");
         public static readonly Error EmptyStudentId = Error.Validation("Submission.EmptyStudentId", "Student ID cannot be empty.");
         public static readonly Error EmptyAnswer = Error.Validation("Submission.EmptyAnswer", "Add a written answer or at least one file.");
@@ -84,6 +110,8 @@ public static class DomainErrors
         public static readonly Error NotFound = Error.NotFound("File.NotFound", "File not found.");
         public static readonly Error Empty = Error.Validation("File.Empty", "The file is empty.");
         public static readonly Error TooLarge = Error.Validation("File.TooLarge", "The file is larger than 10 MB.");
+        public static readonly Error QuotaExceeded = Error.Validation("File.QuotaExceeded", "You have used all your space for files.");
+        public static readonly Error StorageFull = Error.Validation("File.StorageFull", "The school has no space left for files. Tell the school office.");
         public static readonly Error InvalidType = Error.Validation("File.InvalidType", "Only PDF, JPG and PNG files are allowed.");
         public static readonly Error EmptyOwnerId = Error.Validation("File.EmptyOwnerId", "Owner ID cannot be empty.");
         public static readonly Error EmptyName = Error.Validation("File.EmptyName", "File name cannot be empty.");

@@ -32,6 +32,12 @@ public class User : Entity
     /// <summary>When the user asked to delete their account. An admin has to accept it.</summary>
     public DateTime? DeletionRequestedAt { get; private set; }
 
+    /// <summary>When the account was deleted. A student is erased some time after that.</summary>
+    public DateTime? DeletedAt { get; private set; }
+
+    /// <summary>Changes with the password, and when the user may no longer log in. Sessions that were made for an older version are refused.</summary>
+    public int SessionVersion { get; private set; }
+
     public static Result<User> Create(string username, string passwordHash, string fullName, UserRole role)
     {
         if (string.IsNullOrWhiteSpace(username))
@@ -68,6 +74,12 @@ public class User : Entity
 
     public void ClearDeletionRequest() => DeletionRequestedAt = null;
 
+    /// <summary>Remembers when the account was deleted. The first date counts.</summary>
+    public void MarkDeleted() => DeletedAt ??= DateTime.UtcNow;
+
+    /// <summary>Logs the user out everywhere.</summary>
+    public void EndSessions() => SessionVersion++;
+
     private static string? TrimToNull(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
@@ -83,6 +95,7 @@ public class User : Entity
         if (!string.IsNullOrWhiteSpace(passwordHash))
         {
             PasswordHash = passwordHash;
+            SessionVersion++;
         }
 
         return Result.Success();

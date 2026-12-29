@@ -37,6 +37,12 @@ public class NewsRepository : INewsRepository
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task UpdateAsync(NewsItem item, CancellationToken cancellationToken = default)
+    {
+        _dbContext.News.Update(item);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task DeleteAsync(NewsItem item, CancellationToken cancellationToken = default)
     {
         _dbContext.News.Remove(item);

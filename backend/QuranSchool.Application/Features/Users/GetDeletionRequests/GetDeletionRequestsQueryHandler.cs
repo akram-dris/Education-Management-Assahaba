@@ -21,7 +21,7 @@ public sealed class GetDeletionRequestsQueryHandler
         var users = await _userRepository.GetWithDeletionRequestAsync(cancellationToken);
 
         return users
-            .Select(u => new DeletionRequestResponse(u.Id, u.Username, u.FullName, u.DeletionRequestedAt!.Value))
+            .Select(u => new DeletionRequestResponse(u.Id, u.Username, u.FullName, u.DeletionRequestedAt!.Value, u.Role.ToString()))
             .ToList();
     }
 }

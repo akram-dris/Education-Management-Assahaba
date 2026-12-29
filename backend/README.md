@@ -12,15 +12,16 @@ The backend is structured to ensure maintainability and testability:
 4.  **API**: ASP.NET Core Web API controllers, middleware, and authentication.
 
 ### 🛡️ Core Features
-*   **Global Soft Delete**: All entities inherit from a base `Entity` class and are never physically deleted.
+*   **Global Soft Delete**: All entities inherit from a base `Entity` class and are hidden instead of physically deleted.
+*   **Erasing students**: 30 days after a student account was deleted, `StudentEraser` removes everything about the student for good, with their files.
 *   **Automated Auditing**: `CreatedAt`, `CreatedBy`, `LastModifiedAt`, and `LastModifiedBy` are handled automatically by the `ApplicationDbContext`.
 *   **CQRS Pattern**: Clear separation between Read and Write operations using MediatR.
 
 ## 🚀 Running Locally
 
 ### Configuration
-1.  Copy `.env.example` to `.env` and fill in your secrets.
-2.  Update `appsettings.json` in `QuranSchool.API` if you're not using the default Docker setup.
+1.  Copy `.env.example` to `QuranSchool.API/.env`. The values work on your own computer.
+2.  Start the database with `docker compose up -d postgres`, or change `DEFAULT_CONNECTION` to use another one.
 
 ### Commands
 *   **Build**: `dotnet build`
@@ -36,5 +37,4 @@ The backend is structured to ensure maintainability and testability:
 *   **Integration Tests**: Test the full stack from API to Database using `BaseIntegrationTest`.
 
 ## 📚 API Endpoints
-Once the API is running, access the interactive Swagger documentation at:
-`http://localhost:5000/swagger` (or your configured port).
+Once the API is running in development, open its interactive documentation at `http://localhost:5102/scalar`.

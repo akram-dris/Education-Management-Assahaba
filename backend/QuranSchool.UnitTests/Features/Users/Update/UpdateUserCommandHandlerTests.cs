@@ -38,7 +38,7 @@ public class UpdateUserCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldReturnFailure_WhenUpdateFails()
     {
-        var command = new UpdateUserCommand(Guid.NewGuid(), "", "Pass"); // Empty name
+        var command = new UpdateUserCommand(Guid.NewGuid(), "", "blue river 7"); // Empty name
         var user = User.Create("u", "p", "n", UserRole.Student).Value;
         _userRepositoryMock.GetByIdAsync(command.UserId).Returns(user);
 
@@ -51,7 +51,7 @@ public class UpdateUserCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldReturnSuccess_WhenDataIsValid()
     {
-        var command = new UpdateUserCommand(Guid.NewGuid(), "New Name", "New Pass");
+        var command = new UpdateUserCommand(Guid.NewGuid(), "New Name", "blue river 7");
         var user = User.Create("u", "p", "Old Name", UserRole.Student).Value;
         _userRepositoryMock.GetByIdAsync(command.UserId).Returns(user);
         _passwordHasherMock.Hash(command.Password!).Returns("hashed");

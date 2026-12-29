@@ -28,6 +28,14 @@ public class UserRepository : IUserRepository
             .FirstOrDefaultAsync(u => u.PhotoId == photoId, cancellationToken);
     }
 
+    public async Task<int?> GetSessionVersionAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Users
+            .Where(u => u.Id == id)
+            .Select(u => (int?)u.SessionVersion)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Users
@@ -45,7 +53,8 @@ public class UserRepository : IUserRepository
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            query = query.Where(u => u.FullName.Contains(searchTerm) || u.Username.Contains(searchTerm));
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(u => u.FullName.ToLower().Contains(term) || u.Username.ToLower().Contains(term));
         }
 
         if (role.HasValue)
@@ -86,6 +95,25 @@ public class UserRepository : IUserRepository
     {
         await _dbContext.ParentStudents.AddAsync(parentStudent, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> RemoveParentStudentLinkAsync(Guid parentId, Guid studentId, CancellationToken cancellationToken = default)
+    {
+        // Really deleted: the two IDs are the key, so a kept row would block a new link.
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var link = await _dbContext.ParentStudents.AsNoTracking()
+            .FirstOrDefaultAsync(ps => ps.ParentId == parentId && ps.StudentId == studentId, cancellationToken);
+        var removed = await _dbContext.ParentStudents
+            .Where(ps => ps.ParentId == parentId && ps.StudentId == studentId)
+            .ExecuteDeleteAsync(cancellationToken);
+        if (link is null || removed == 0)
+        {
+            return false;
+        }
+
+        await _dbContext.RecordDeletedAsync(link, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
     }
 
     public async Task<bool> IsParentLinkedAsync(Guid parentId, Guid studentId, CancellationToken cancellationToken = default)

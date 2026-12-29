@@ -12,6 +12,6 @@ public class CreateAssignmentCommandValidator : AbstractValidator<CreateAssignme
         RuleFor(x => x.Description).MustBeWrittenText();
         RuleFor(x => x.DescriptionFormat).MustBeTextFormat();
         RuleFor(x => x.FileIds).MustNotHaveTooManyFiles();
-        RuleFor(x => x.DueDate).NotEmpty().GreaterThan(DateOnly.FromDateTime(DateTime.Now.AddDays(-1)));
+        RuleFor(x => x.DueDate).NotEmpty().GreaterThanOrEqualTo(_ => SchoolDate.Today);
     }
 }

@@ -5,7 +5,9 @@ using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Features.Lessons.Create;
 using QuranSchool.Application.Features.Lessons.Delete;
+using QuranSchool.Application.Features.Lessons.GetAll;
 using QuranSchool.Application.Features.Lessons.GetMy;
+using QuranSchool.Application.Features.Lessons.Update;
 
 namespace QuranSchool.API.Controllers;
 
@@ -37,6 +39,18 @@ public class LessonsController : ApiController
     }
 
     /// <summary>
+    /// Returns the weekly lessons of every class (Admin only).
+    /// </summary>
+    [Authorize(Roles = RoleNames.Admin)]
+    [HttpGet]
+    [ProducesResponseType(typeof(List<SchoolLessonResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetAllLessonsQuery(), cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
     /// Adds a lesson that takes place every week.
     /// </summary>
     /// <param name="command">The lesson details.</param>
@@ -49,6 +63,21 @@ public class LessonsController : ApiController
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Create([FromBody] CreateLessonCommand command, CancellationToken cancellationToken)
     {
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Changes a weekly lesson (Admin only).
+    /// </summary>
+    [Authorize(Roles = RoleNames.Admin)]
+    [HttpPut("{lessonId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(Guid lessonId, [FromBody] UpdateLessonRequest request, CancellationToken cancellationToken)
+    {
+        var command = new UpdateLessonCommand(lessonId, request.AllocationId, request.Day, request.StartTime, request.EndTime);
         var result = await _sender.Send(command, cancellationToken);
         return HandleResult(result);
     }
@@ -69,3 +98,5 @@ public class LessonsController : ApiController
         return HandleResult(result);
     }
 }
+
+public record UpdateLessonRequest(Guid AllocationId, DayOfWeek Day, TimeOnly StartTime, TimeOnly EndTime);

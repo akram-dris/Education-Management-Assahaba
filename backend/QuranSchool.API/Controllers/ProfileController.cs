@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Application.Features.Auth.Login;
+using QuranSchool.Application.Features.Profile.ChangePassword;
 using QuranSchool.Application.Features.Profile.Get;
 using QuranSchool.Application.Features.Profile.SetDeletionRequest;
 using QuranSchool.Application.Features.Profile.SetPhoto;
@@ -70,11 +72,27 @@ public class ProfileController : ApiController
     }
 
     /// <summary>
-    /// Asks to delete the account of the authenticated student or teacher. An admin has to accept it.
+    /// Changes the password of the authenticated user. All their sessions end, also this one: continue with the new one.
+    /// </summary>
+    /// <param name="request">The current password, and the new one with at least 6 characters.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The new session.</returns>
+    [HttpPut(ApiRoutes.Profile.Password)]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        var command = new ChangePasswordCommand(_userContext.UserId, request.CurrentPassword, request.NewPassword, request.StaySignedIn);
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Asks to delete the account of the authenticated student, teacher or parent. An admin has to accept it.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Success if the request was saved.</returns>
-    [Authorize(Roles = RoleNames.StudentOrTeacher)]
+    [Authorize(Roles = RoleNames.StudentTeacherOrParent)]
     [HttpPost(ApiRoutes.Profile.DeletionRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public Task<IActionResult> RequestDeletion(CancellationToken cancellationToken) =>
@@ -85,7 +103,7 @@ public class ProfileController : ApiController
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Success if there is no request anymore.</returns>
-    [Authorize(Roles = RoleNames.StudentOrTeacher)]
+    [Authorize(Roles = RoleNames.StudentTeacherOrParent)]
     [HttpDelete(ApiRoutes.Profile.DeletionRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public Task<IActionResult> CancelDeletion(CancellationToken cancellationToken) =>
@@ -98,6 +116,8 @@ public class ProfileController : ApiController
         return HandleResult(result);
     }
 }
+
+public record ChangePasswordRequest(string CurrentPassword, string NewPassword, bool StaySignedIn = false);
 
 public record SetPhotoRequest(Guid? FileId);
 

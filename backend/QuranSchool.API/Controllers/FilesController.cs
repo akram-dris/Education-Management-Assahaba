@@ -10,9 +10,9 @@ using QuranSchool.Application.Features.Submissions;
 
 namespace QuranSchool.API.Controllers;
 
-// One homework can have many files, so the request limit does not apply here.
+// One homework can have many files, so these requests have their own, higher limit.
 [Authorize]
-[DisableRateLimiting]
+[EnableRateLimiting("files")]
 [Route(ApiRoutes.Files.BaseRoute)]
 public class FilesController : ApiController
 {

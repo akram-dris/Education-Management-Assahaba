@@ -33,8 +33,12 @@ public class AssignmentRepository : IAssignmentRepository
         return await _dbContext.Assignments
             .IgnoreQueryFilters()
             .Where(a => !a.IsDeleted && !a.Allocation!.IsDeleted)
+            // A new student does not get the homework from before they joined the class. Homework they
+            // already answered stays, for a student who left the class and came back.
             .Where(a => _dbContext.Enrollments.Any(e =>
-                !e.IsDeleted && e.StudentId == studentId && e.ClassId == a.Allocation!.ClassId))
+                !e.IsDeleted && e.StudentId == studentId && e.ClassId == a.Allocation!.ClassId &&
+                (e.CreatedAt <= a.CreatedAt || _dbContext.Submissions.Any(s =>
+                    !s.IsDeleted && s.AssignmentId == a.Id && s.StudentId == studentId))))
             .OrderByDescending(a => a.CreatedAt)
             .Select(a => new AssignmentResponse(
                 a.Id,

@@ -2,7 +2,6 @@ using MediatR;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Domain.Abstractions;
-using QuranSchool.Domain.Enums;
 using QuranSchool.Domain.Errors;
 
 namespace QuranSchool.Application.Features.Submissions.Delete;
@@ -10,16 +9,16 @@ namespace QuranSchool.Application.Features.Submissions.Delete;
 public sealed class DeleteSubmissionCommandHandler : IRequestHandler<DeleteSubmissionCommand, Result>
 {
     private readonly ISubmissionRepository _submissionRepository;
-    private readonly IUserRepository _userRepository;
+    private readonly IAssignmentRepository _assignmentRepository;
     private readonly IUserContext _userContext;
 
     public DeleteSubmissionCommandHandler(
-        ISubmissionRepository submissionRepository, 
-        IUserRepository userRepository,
+        ISubmissionRepository submissionRepository,
+        IAssignmentRepository assignmentRepository,
         IUserContext userContext)
     {
         _submissionRepository = submissionRepository;
-        _userRepository = userRepository;
+        _assignmentRepository = assignmentRepository;
         _userContext = userContext;
     }
 
@@ -31,18 +30,22 @@ public sealed class DeleteSubmissionCommandHandler : IRequestHandler<DeleteSubmi
             return Result.Failure(DomainErrors.Submission.NotFound);
         }
 
-        var user = await _userRepository.GetByIdAsync(_userContext.UserId, cancellationToken);
-        if (user is null)
+        if (submission.StudentId == _userContext.UserId)
         {
-            return Result.Failure(DomainErrors.User.NotFound);
+            // Otherwise a bad grade could be removed by deleting the answer.
+            if (submission.Grade is not null)
+            {
+                return Result.Failure(DomainErrors.Submission.AlreadyGraded);
+            }
         }
-
-        if (user.Role == UserRole.Student && submission.StudentId != user.Id)
+        else
         {
-            return Result.Failure(DomainErrors.User.NotAuthorized);
+            var assignment = await _assignmentRepository.GetByIdAsync(submission.AssignmentId, cancellationToken);
+            if (assignment?.Allocation is null || !_userContext.CanManage(assignment.Allocation))
+            {
+                return Result.Failure(DomainErrors.User.NotAuthorized);
+            }
         }
-
-        // Teachers/Admins can delete any (or we could restrict Teacher to their class, but simpler for now).
 
         await _submissionRepository.DeleteAsync(submission, cancellationToken);
 

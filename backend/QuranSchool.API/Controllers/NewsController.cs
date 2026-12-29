@@ -5,6 +5,7 @@ using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Features.News.Create;
 using QuranSchool.Application.Features.News.Delete;
 using QuranSchool.Application.Features.News.GetAll;
+using QuranSchool.Application.Features.News.Update;
 
 namespace QuranSchool.API.Controllers;
 
@@ -49,6 +50,21 @@ public class NewsController : ApiController
     }
 
     /// <summary>
+    /// Changes news (Admin only). Without an image ID, the news has no image.
+    /// </summary>
+    [Authorize(Roles = RoleNames.Admin)]
+    [HttpPut("{newsId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(Guid newsId, [FromBody] UpdateNewsRequest request, CancellationToken cancellationToken)
+    {
+        var command = new UpdateNewsCommand(newsId, request.Title, request.Content, request.ImageId);
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
     /// Deletes news.
     /// </summary>
     /// <param name="newsId">The ID of the news to delete.</param>
@@ -64,3 +80,5 @@ public class NewsController : ApiController
         return HandleResult(result);
     }
 }
+
+public record UpdateNewsRequest(string Title, string Content, Guid? ImageId = null);

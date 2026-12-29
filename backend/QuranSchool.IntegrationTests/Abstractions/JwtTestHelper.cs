@@ -7,7 +7,7 @@ namespace QuranSchool.IntegrationTests.Abstractions;
 
 public static class JwtTestHelper
 {
-    private const string SecretKey = "super-secret-key-that-is-at-least-32-characters-long";
+    public const string SecretKey = "super-secret-key-that-is-at-least-32-characters-long";
     private const string Issuer = "QuranSchool";
     private const string Audience = "QuranSchool";
 

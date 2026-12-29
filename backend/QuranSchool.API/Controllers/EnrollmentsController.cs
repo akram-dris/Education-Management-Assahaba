@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Features.Enrollments.Create;
+using QuranSchool.Application.Features.Enrollments.GetAll;
 
 namespace QuranSchool.API.Controllers;
 
@@ -22,6 +23,18 @@ public class EnrollmentsController : ApiController
     public async Task<IActionResult> Create([FromBody] CreateEnrollmentCommand command, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Returns the students of every class (Admin only).
+    /// </summary>
+    [Authorize(Roles = RoleNames.Admin)]
+    [HttpGet]
+    [ProducesResponseType(typeof(List<EnrollmentResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetAllEnrollmentsQuery(), cancellationToken);
         return HandleResult(result);
     }
 

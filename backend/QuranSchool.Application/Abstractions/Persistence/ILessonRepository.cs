@@ -9,5 +9,6 @@ public interface ILessonRepository
     /// <summary>The weekly lessons a student follows or a teacher gives, by day and time.</summary>
     Task<List<LessonResponse>> GetForUserAsync(Guid userId, CancellationToken cancellationToken = default);
     Task AddAsync(Lesson lesson, CancellationToken cancellationToken = default);
+    Task UpdateAsync(Lesson lesson, CancellationToken cancellationToken = default);
     Task DeleteAsync(Lesson lesson, CancellationToken cancellationToken = default);
 }

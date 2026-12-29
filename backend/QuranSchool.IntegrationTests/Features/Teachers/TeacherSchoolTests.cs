@@ -24,7 +24,7 @@ namespace QuranSchool.IntegrationTests.Features.Teachers;
 /// <summary>What a teacher sees of the school: groups, lessons and photos.</summary>
 public class TeacherSchoolTests : FunctionalTest
 {
-    private const string Password = "Pass123!";
+    private const string Password = "River123!";
     private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
 
     private Guid _studentId, _groupId;

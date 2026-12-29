@@ -1,10 +1,11 @@
+# For development only. The files for the real server are in /deploy.
 services:
   backend:
     build:
       context: .
       dockerfile: QuranSchool.API/Dockerfile
     ports:
-      - "5000:8080"
+      - "127.0.0.1:5000:8080"
     env_file:
       - .env
     environment:
@@ -19,7 +20,7 @@ services:
   postgres:
     image: postgres:17-alpine
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres

@@ -1,5 +1,6 @@
 using MediatR;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Common;
 using QuranSchool.Domain.Abstractions;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Domain.Errors;
@@ -38,7 +39,7 @@ public sealed class CreateSubmissionCommandHandler : IRequestHandler<CreateSubmi
             return Result<Guid>.Failure(DomainErrors.Submission.NotEnrolled);
         }
 
-        if (assignment.DueDate < DateOnly.FromDateTime(DateTime.UtcNow))
+        if (assignment.DueDate < SchoolDate.Today)
         {
             return Result<Guid>.Failure(DomainErrors.Assignment.PastDueDate);
         }

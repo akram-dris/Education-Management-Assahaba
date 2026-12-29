@@ -1,4 +1,5 @@
 using FluentValidation.TestHelper;
+using QuranSchool.Application.Common;
 using QuranSchool.Application.Features.Assignments.Create;
 using Xunit;
 
@@ -32,15 +33,17 @@ public class CreateAssignmentCommandValidatorTests
     [Fact]
     public void Should_HaveError_When_DueDateIsInPast()
     {
-        var command = new CreateAssignmentCommand(Guid.NewGuid(), "Title", "Desc", DateOnly.FromDateTime(DateTime.Now.AddDays(-2)));
+        var command = new CreateAssignmentCommand(Guid.NewGuid(), "Title", "Desc", SchoolDate.Today.AddDays(-1));
         var result = _validator.TestValidate(command);
         result.ShouldHaveValidationErrorFor(x => x.DueDate);
     }
 
-    [Fact]
-    public void Should_NotHaveError_When_CommandIsValid()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Should_NotHaveError_When_CommandIsValid(int dueInDays)
     {
-        var command = new CreateAssignmentCommand(Guid.NewGuid(), "Title", "Desc", DateOnly.FromDateTime(DateTime.Now.AddDays(1)));
+        var command = new CreateAssignmentCommand(Guid.NewGuid(), "Title", "Desc", SchoolDate.Today.AddDays(dueInDays));
         var result = _validator.TestValidate(command);
         result.ShouldNotHaveAnyValidationErrors();
     }

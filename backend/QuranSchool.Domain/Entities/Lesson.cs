@@ -39,4 +39,19 @@ public class Lesson : Entity
 
         return new Lesson(allocationId, day, startTime, endTime);
     }
+
+    public Result Update(Guid allocationId, DayOfWeek day, TimeOnly startTime, TimeOnly endTime)
+    {
+        var result = Create(allocationId, day, startTime, endTime);
+        if (result.IsFailure)
+        {
+            return Result.Failure(result.Error);
+        }
+
+        AllocationId = allocationId;
+        Day = day;
+        StartTime = startTime;
+        EndTime = endTime;
+        return Result.Success();
+    }
 }

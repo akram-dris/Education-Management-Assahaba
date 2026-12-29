@@ -9,6 +9,8 @@ public class AllocationConfiguration : IEntityTypeConfiguration<Allocation>
     public void Configure(EntityTypeBuilder<Allocation> builder)
     {
         builder.HasIndex(a => new { a.TeacherId, a.ClassId, a.SubjectId })
-            .IsUnique();
+            .IsUnique()
+            // Deleted rows do not count, so a teacher can get the group back.
+            .HasFilter("\"IsDeleted\" = false");
     }
 }

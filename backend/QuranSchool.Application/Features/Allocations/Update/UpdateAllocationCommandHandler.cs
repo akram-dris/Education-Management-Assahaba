@@ -27,7 +27,7 @@ public sealed class UpdateAllocationCommandHandler : IRequestHandler<UpdateAlloc
 
     public async Task<Result> Handle(UpdateAllocationCommand request, CancellationToken cancellationToken)
     {
-        var allocation = await _allocationRepository.GetByIdAsync(request.AllocationId, cancellationToken);
+        var allocation = await _allocationRepository.GetForUpdateAsync(request.AllocationId, cancellationToken);
         if (allocation is null)
         {
             return Result.Failure(DomainErrors.Allocation.NotFound);

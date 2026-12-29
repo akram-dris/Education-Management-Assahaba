@@ -6,6 +6,8 @@ namespace QuranSchool.Application.Abstractions.Persistence;
 public interface IAllocationRepository
 {
     Task<Allocation?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    /// <summary>Also finds an allocation whose teacher was deleted, so it can get another teacher.</summary>
+    Task<Allocation?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken = default);
     Task<List<Allocation>> GetAllAsync(CancellationToken cancellationToken = default);
     /// <summary>The teacher's groups with their students, by class and subject name.</summary>
     Task<List<TeacherGroupResponse>> GetGroupsOfTeacherAsync(Guid teacherId, CancellationToken cancellationToken = default);

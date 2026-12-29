@@ -24,7 +24,7 @@ public class DeleteAllocationCommandHandlerTests
     {
         // Arrange
         var command = new DeleteAllocationCommand(Guid.NewGuid());
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns((Allocation?)null);
 
         // Act
@@ -42,7 +42,7 @@ public class DeleteAllocationCommandHandlerTests
         var command = new DeleteAllocationCommand(Guid.NewGuid());
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
         
-        _allocationRepositoryMock.GetByIdAsync(command.AllocationId, Arg.Any<CancellationToken>())
+        _allocationRepositoryMock.GetForUpdateAsync(command.AllocationId, Arg.Any<CancellationToken>())
             .Returns(allocation);
 
         // Act

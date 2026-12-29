@@ -1,114 +1,62 @@
 using FluentAssertions;
 using NSubstitute;
-using Xunit;
+using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Application.Features.Submissions.Delete;
-using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Domain.Entities;
-using QuranSchool.Domain.Enums;
 using QuranSchool.Domain.Errors;
+using Xunit;
 
 namespace QuranSchool.UnitTests.Features.Submissions.Delete;
 
 public class DeleteSubmissionCommandHandlerTests
 {
-    private readonly ISubmissionRepository _submissionRepositoryMock;
-    private readonly IUserRepository _userRepositoryMock;
-    private readonly IUserContext _userContextMock;
+    private readonly ISubmissionRepository _submissions = Substitute.For<ISubmissionRepository>();
+    private readonly IUserContext _user = Substitute.For<IUserContext>();
+    private readonly Submission _submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
     private readonly DeleteSubmissionCommandHandler _handler;
 
     public DeleteSubmissionCommandHandlerTests()
     {
-        _submissionRepositoryMock = Substitute.For<ISubmissionRepository>();
-        _userRepositoryMock = Substitute.For<IUserRepository>();
-        _userContextMock = Substitute.For<IUserContext>();
-        _handler = new DeleteSubmissionCommandHandler(_submissionRepositoryMock, _userRepositoryMock, _userContextMock);
+        _submissions.GetByIdAsync(_submission.Id, Arg.Any<CancellationToken>()).Returns(_submission);
+        _handler = new DeleteSubmissionCommandHandler(_submissions, Substitute.For<IAssignmentRepository>(), _user);
     }
 
     [Fact]
-    public async Task Handle_ShouldReturnFailure_WhenSubmissionNotFound()
+    public async Task Handle_ShouldReturnFailure_WhenSubmissionNotFound() =>
+        (await _handler.Handle(new DeleteSubmissionCommand(Guid.NewGuid()), default))
+            .Error.Should().Be(DomainErrors.Submission.NotFound);
+
+    [Fact]
+    public async Task Handle_ShouldDelete_WhenTheStudentTakesTheirAnswerBack()
     {
-        var command = new DeleteSubmissionCommand(Guid.NewGuid());
-        _submissionRepositoryMock.GetByIdAsync(command.SubmissionId, Arg.Any<CancellationToken>())
-            .Returns((Submission?)null);
+        _user.UserId.Returns(_submission.StudentId);
 
-        var result = await _handler.Handle(command, default);
+        (await _handler.Handle(new DeleteSubmissionCommand(_submission.Id), default)).IsSuccess.Should().BeTrue();
 
-        result.IsFailure.Should().BeTrue();
-        result.Error.Should().Be(DomainErrors.Submission.NotFound);
+        await _submissions.Received(1).DeleteAsync(_submission, Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task Handle_ShouldReturnFailure_WhenUserNotFound()
+    public async Task Handle_ShouldKeepTheAnswer_WhenItWasGraded()
     {
-        var command = new DeleteSubmissionCommand(Guid.NewGuid());
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
-        var userId = Guid.NewGuid();
+        _user.UserId.Returns(_submission.StudentId);
+        _submission.GradeSubmission(0, null);
 
-        _submissionRepositoryMock.GetByIdAsync(command.SubmissionId, Arg.Any<CancellationToken>())
-            .Returns(submission);
-        _userContextMock.UserId.Returns(userId);
-        _userRepositoryMock.GetByIdAsync(userId, Arg.Any<CancellationToken>())
-            .Returns((User?)null);
+        (await _handler.Handle(new DeleteSubmissionCommand(_submission.Id), default))
+            .Error.Should().Be(DomainErrors.Submission.AlreadyGraded);
 
-        var result = await _handler.Handle(command, default);
-
-        result.IsFailure.Should().BeTrue();
-        result.Error.Should().Be(DomainErrors.User.NotFound);
+        await _submissions.DidNotReceiveWithAnyArgs().DeleteAsync(default!, default);
     }
 
     [Fact]
-    public async Task Handle_ShouldReturnFailure_WhenUserNotAuthorized()
+    public async Task Handle_ShouldKeepTheAnswer_WhenItIsOfSomebodyElse()
     {
-        var command = new DeleteSubmissionCommand(Guid.NewGuid());
-        var studentId = Guid.NewGuid();
-        var otherId = Guid.NewGuid();
-        var submission = Submission.Create(Guid.NewGuid(), studentId, "Title", "Answer").Value;
-        var user = User.Create("u", "p", "n", UserRole.Student).Value;
-        
-        // Reflection to set ID for test if needed, or assume repository returns object with correct ID
-        // Mocking repo to return specific user
-        
-        _submissionRepositoryMock.GetByIdAsync(command.SubmissionId, Arg.Any<CancellationToken>())
-            .Returns(submission);
-        _userContextMock.UserId.Returns(otherId);
-        _userRepositoryMock.GetByIdAsync(otherId, Arg.Any<CancellationToken>())
-            .Returns(user); 
-            // The user ID matches the mock return, but we need to ensure user.Id != submission.StudentId
-            // The User.Create generates a new ID.
-            // submission.StudentId is studentId.
-            // user.Id will be random.
+        _user.UserId.Returns(Guid.NewGuid());
 
-        var result = await _handler.Handle(command, default);
+        (await _handler.Handle(new DeleteSubmissionCommand(_submission.Id), default))
+            .Error.Should().Be(DomainErrors.User.NotAuthorized);
 
-        result.IsFailure.Should().BeTrue();
-        result.Error.Should().Be(DomainErrors.User.NotAuthorized);
-    }
-
-    [Fact]
-    public async Task Handle_ShouldReturnSuccess_WhenSubmissionExistsAndAuthorized()
-    {
-        var command = new DeleteSubmissionCommand(Guid.NewGuid());
-        var studentId = Guid.NewGuid();
-        var submission = Submission.Create(Guid.NewGuid(), studentId, "Title", "Answer").Value;
-        
-        // We need to ensure the user returned by repository has ID = studentId
-        // But User.Id is init-only and generated in constructor.
-        // We can't easily force it without reflection or a proper constructor/factory that accepts ID.
-        // Alternatively, we use the user's ID for the submission.
-        
-        var user = User.Create("u", "p", "n", UserRole.Student).Value;
-        var submissionForUser = Submission.Create(Guid.NewGuid(), user.Id, "Title", "Answer").Value;
-
-        _submissionRepositoryMock.GetByIdAsync(command.SubmissionId, Arg.Any<CancellationToken>())
-            .Returns(submissionForUser);
-        _userContextMock.UserId.Returns(user.Id);
-        _userRepositoryMock.GetByIdAsync(user.Id, Arg.Any<CancellationToken>())
-            .Returns(user);
-
-        var result = await _handler.Handle(command, default);
-
-        result.IsSuccess.Should().BeTrue();
-        await _submissionRepositoryMock.Received(1).DeleteAsync(submissionForUser, Arg.Any<CancellationToken>());
+        await _submissions.DidNotReceiveWithAnyArgs().DeleteAsync(default!, default);
     }
 }

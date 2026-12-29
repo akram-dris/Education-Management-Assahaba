@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -10,6 +11,8 @@ namespace QuranSchool.Infrastructure.Authentication;
 
 public class JwtProvider : IJwtProvider
 {
+    public const string SessionVersionClaim = "session_version";
+
     private readonly JwtOptions _options;
 
     public JwtProvider(IOptions<JwtOptions> options)
@@ -23,7 +26,8 @@ public class JwtProvider : IJwtProvider
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.Username),
-            new(ClaimTypes.Role, user.Role.ToString())
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new(SessionVersionClaim, user.SessionVersion.ToString(CultureInfo.InvariantCulture))
         };
 
         var signingCredentials = new SigningCredentials(

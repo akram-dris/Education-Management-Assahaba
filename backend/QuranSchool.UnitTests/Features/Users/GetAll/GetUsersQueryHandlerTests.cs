@@ -12,12 +12,14 @@ namespace QuranSchool.UnitTests.Features.Users.GetAll;
 public class GetUsersQueryHandlerTests
 {
     private readonly IUserRepository _userRepositoryMock;
+    private readonly IAdminReadRepository _adminRepositoryMock;
     private readonly GetUsersQueryHandler _handler;
 
     public GetUsersQueryHandlerTests()
     {
         _userRepositoryMock = Substitute.For<IUserRepository>();
-        _handler = new GetUsersQueryHandler(_userRepositoryMock);
+        _adminRepositoryMock = Substitute.For<IAdminReadRepository>();
+        _handler = new GetUsersQueryHandler(_userRepositoryMock, _adminRepositoryMock);
     }
 
     [Fact]
@@ -29,6 +31,8 @@ public class GetUsersQueryHandlerTests
         
         _userRepositoryMock.GetPagedAsync(query.SearchTerm, query.Role, query.Page, query.PageSize, Arg.Any<CancellationToken>())
             .Returns(pagedList);
+        _adminRepositoryMock.GetUserListItemsAsync(users, Arg.Any<CancellationToken>())
+            .Returns([new UserListItemResponse(users[0].Id, "u", "f", "Student", ["Class A"], [], 0)]);
 
         var result = await _handler.Handle(query, default);
 
